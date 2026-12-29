@@ -72,6 +72,11 @@ using separately trained model artifacts. They are useful case studies, but
 This path installs CPU ML frameworks and downloads datasets. It takes more
 disk space and time than the fast test path. No paid GPU is required.
 
+**Security note:** The pinned versions are kept to match the published
+results, so some have known security issues, mostly in loading untrusted files.
+Install them in a separate virtual environment, and do not use it to open
+models, checkpoints or datasets you do not trust.
+
 ```bash
 python -m pip install -r requirements.txt
 python -m pip install --no-deps -e .

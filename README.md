@@ -231,6 +231,11 @@ You need Python 3.11 or 3.12. The pinned install includes both TensorFlow and Py
 which is several gigabytes. Datasets and pretrained weights download on first use, about
 half a gigabyte more for all four models (the digit reader alone needs about 11 MB).
 
+> **Security note.** The pinned versions are kept to match the published results, so some
+> have known security issues, mostly in loading untrusted files. Install them in a
+> separate virtual environment, and do not use it to open models, checkpoints or datasets
+> you do not trust.
+
 ```bash
 git clone https://github.com/vardhjain/Byte-Sized-Brain
 cd Byte-Sized-Brain
