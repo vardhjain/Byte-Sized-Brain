@@ -4,6 +4,6 @@
 # is here so that "pip install -r requirements.txt" also works for a local run.
 gradio==6.17.3
 onnxruntime==1.24.1
-transformers==4.57.6
+tokenizers==0.22.2
 huggingface_hub==0.36.2
 numpy==1.26.4

@@ -12,6 +12,11 @@
 # Install everything (the Dockerfiles do the same, with a CPU-only torch):
 #     pip install -r requirements.txt
 #     pip install --no-deps -e .
+#
+# Security: these versions are kept for reproducibility, so some have known
+# vulnerabilities, mostly in loading untrusted files. Use a separate virtual
+# environment, and do not open models, checkpoints or datasets you do not trust with it.
+#
 # For a looser, library-style install use the extras in pyproject.toml, for
 # example `pip install -e ".[all,dev]"`.
 

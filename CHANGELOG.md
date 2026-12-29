@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project aims to follow
 semantic versioning.
 
+## [Unreleased]
+
+### Changed
+- The hosted demo reads its tokenizer with the small `tokenizers` library instead of
+  `transformers`. Reviews are split into the same tokens as before.
+- The README, the reproducibility guide and `requirements.txt` warn against opening
+  untrusted files with the pinned library versions.
+
 ## [0.4.0] - 2026-10-05
 
 ### Added

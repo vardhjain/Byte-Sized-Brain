@@ -21,7 +21,7 @@ import gradio as gr
 import numpy as np
 import onnxruntime as ort
 from huggingface_hub import hf_hub_download
-from transformers import AutoTokenizer
+from tokenizers import Tokenizer
 
 MODEL_REPO = os.environ.get("BSB_MODEL_REPO", "vardhjain20/byte-sized-brain-distilbert-imdb")
 PROJECT_URL = "https://github.com/vardhjain/Byte-Sized-Brain"
@@ -80,6 +80,18 @@ def _usable_cpus() -> int:
         return max(1, os.cpu_count() or 1)
 
 
+def _load_tokenizer() -> Tokenizer:
+    """Load the model's tokenizer, set to always return exactly MAX_TOKENS tokens.
+
+    The ``tokenizers`` library alone is enough here. It is what ``transformers`` runs
+    underneath, so the token ids are the same, and the Space stays much smaller.
+    """
+    tok = Tokenizer.from_file(hf_hub_download(MODEL_REPO, "tokenizer.json"))
+    tok.enable_truncation(max_length=MAX_TOKENS)
+    tok.enable_padding(length=MAX_TOKENS, pad_id=tok.token_to_id("[PAD]"), pad_token="[PAD]")
+    return tok
+
+
 def _load(variant: str) -> tuple[ort.InferenceSession, float]:
     """Download one ONNX graph and return its session and its real size in MB."""
     path = hf_hub_download(MODEL_REPO, f"distilbert_imdb_{variant}.onnx")
@@ -89,7 +101,7 @@ def _load(variant: str) -> tuple[ort.InferenceSession, float]:
     return session, os.path.getsize(path) / 1024**2
 
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL_REPO)
+tokenizer = _load_tokenizer()
 MODELS = {variant: _load(variant) for variant in VARIANTS}
 
 
@@ -143,12 +155,10 @@ def classify(review: str) -> tuple[list[list[str]], str]:
         raise gr.Error("Type or paste a movie review first.", title="Nothing to classify")
     text = text[:MAX_CHARS]
 
-    enc = tokenizer(
-        text, truncation=True, padding="max_length", max_length=MAX_TOKENS, return_tensors="np"
-    )
+    enc = tokenizer.encode(text)
     feed = {
-        "input_ids": enc["input_ids"].astype(np.int64),
-        "attention_mask": enc["attention_mask"].astype(np.int64),
+        "input_ids": np.array([enc.ids], dtype=np.int64),
+        "attention_mask": np.array([enc.attention_mask], dtype=np.int64),
     }
 
     rows: list[list[str]] = []
@@ -164,7 +174,7 @@ def classify(review: str) -> tuple[list[list[str]], str]:
         sizes.append(size)
 
     notes: list[str] = []
-    if int(enc["attention_mask"].sum()) >= MAX_TOKENS:
+    if sum(enc.attention_mask) >= MAX_TOKENS:
         notes.append(
             f"This review fills the model's {MAX_TOKENS}-token window, so only roughly "
             "the first 100 words were read."
